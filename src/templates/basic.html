@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{file_name}}</title>
+</head>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0 8px;
+    color: #222;
+  }
+
+  header {
+    background: #0973dd;
+    color: #fff;
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .date {
+    text-align: right;
+    margin-bottom: 10px;
+  }
+
+  .company-info {
+    text-align: left;
+  }
+
+  .company-info p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  section {
+    margin: 12px 0;
+    padding: 8px 4px;
+  }
+
+  .repo-block {
+    margin-bottom: 6px;
+  }
+
+  .date-group {
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    text-align: center;
+    margin-top: 25px;
+  }
+
+  h3 {
+    margin: 5px 0 0 0;
+    color: #0973dd;
+  }
+
+  h4 {
+    margin: 0 0 4px 0;
+    color: black;
+  }
+
+  ul {
+    padding-left: 20px;
+    list-style-type: square;
+  }
+
+  li {
+    margin-bottom: 5px;
+  }
+
+  a {
+    color: #4a4a4a;
+    text-decoration: none;
+  }
+</style>
+
+<body>
+
+  <header>
+    <div class="date">{{city}}, {{reportDate}}</div>
+    <div class="company-info">
+      {{companyInfo}}
+    </div>
+  </header>
+
+  <section>
+    <h2>{{title}}</h2>
+    <ul>{{commitsList}}</ul>
+  </section>
+  
+</body>
+
+</html>
