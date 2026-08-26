@@ -1,3 +1,7 @@
 # Prevent node_modules from being tracked by git
 node_modules/
 config.js
+# Local config overrides (put your token and private repositories here)
+config.local.js
+# Generated reports
+output/

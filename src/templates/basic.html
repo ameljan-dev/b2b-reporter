@@ -73,6 +73,14 @@
     list-style-type: square;
   }
 
+  .report-list {
+    padding-left: 20px;
+  }
+
+  .issue-state {
+    color: #6b6b6b;
+  }
+
   li {
     margin-bottom: 5px;
   }
@@ -94,9 +102,13 @@
 
   <section>
     <h2>{{title}}</h2>
-    <ul>{{commitsList}}</ul>
+    <div class="report-list">{{commitsList}}</div>
   </section>
-  
+
+  {{pullRequestsSection}}
+
+  {{issuesSection}}
+
 </body>
 
 </html>

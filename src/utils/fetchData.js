@@ -1,88 +1,100 @@
-import axios from 'axios';
 import _ from 'lodash';
+import { apiUrl, collectWarning, ghGet, ghPaginate, normalizeCommits, sleep } from './github.js';
+import { getDateWindow, getTrackingOptions, isMergeCommit, normalizeRepositories } from './reportOptions.js';
 
 export async function getBranches(repo_path, token) {
-  const url = `https://api.github.com/repos/${repo_path}/branches?per_page=100`;
-  const res = await axios.get(url, {
-    headers: {
-      Authorization: token ? `token ${token}` : undefined,
-      Accept: 'application/vnd.github.v3+json'
-    }
+  const branches = await ghPaginate(apiUrl(`/repos/${repo_path}/branches`), {
+    token,
+    context: repo_path
   });
 
-  return _.chain(res.data || [])
+  return _.chain(branches)
     .map('commit.sha')
     .compact()
+    .uniq()
     .value();
 }
 
-async function request(repo_path, cfg) {
-  const branchesSha = await getBranches(repo_path, cfg.general.token);
-  if (!branchesSha || branchesSha.length === 0) return [];
+/**
+ * Refs to walk for a repository: every branch head plus the default branch by
+ * name, so the report still has a starting point if the branch listing fails
+ * or is incomplete.
+ */
+async function collectRefs(repo_path, token) {
+  let defaultBranch = null;
+  try {
+    const res = await ghGet(apiUrl(`/repos/${repo_path}`), { token, context: repo_path });
+    defaultBranch = res.data && res.data.default_branch;
+  } catch (err) {
+    collectWarning(err.message);
+  }
 
-  const url = `https://api.github.com/repos/${repo_path}/commits`;
+  let branches = [];
+  try {
+    branches = await getBranches(repo_path, token);
+  } catch (err) {
+    collectWarning(err.message);
+  }
+
+  return _.compact(_.uniq([defaultBranch, ...branches]));
+}
+
+async function request(repo_path, cfg, window) {
+  const token = cfg.general && cfg.general.token;
+  const refs = await collectRefs(repo_path, token);
+  if (refs.length === 0) return [];
+
+  const url = apiUrl(`/repos/${repo_path}/commits`);
 
   // sequential requests with small delay to avoid hitting rate limits
   const results = [];
-  const sleep = ms => new Promise(res => setTimeout(res, ms));
-  for (const sha of branchesSha) {
+  for (const ref of refs) {
     try {
-      const res = await axios.get(url, {
-        headers: {
-          Authorization: cfg.general && cfg.general.token ? `token ${cfg.general.token}` : undefined,
-          Accept: 'application/vnd.github.v3+json'
-        },
+      const commits = await ghPaginate(url, {
+        token,
+        context: `${repo_path} (ref ${ref})`,
         params: {
           author: cfg.general && cfg.general.author,
-          since: cfg.date_range && cfg.date_range.start,
-          until: cfg.date_range && cfg.date_range.end,
-          sha
+          since: window.start,
+          until: window.end,
+          sha: ref
         }
       });
-      results.push(...parseResponse(res, repo_path));
+      results.push(...normalizeCommits(commits, repo_path));
       await sleep(10); // small delay between requests
-    } catch (e) {
-      // ignore individual request errors but continue
+    } catch (err) {
+      collectWarning(err.message);
     }
   }
 
   return results;
 }
 
-function parseResponse(response, path) {
-  return (response.data || []).map(res => {
-    const { commit, html_url } = res;
-    return {
-      repository: path,
-      date: commit && commit.author && commit.author.date,
-      data: {
-        name: commit && commit.message,
-        url: html_url
-      }
-    };
-  });
-}
-
-export default async function fetchData(cfg) {
+/**
+ * @param {object} cfg           full configuration
+ * @param {Array}  extraCommits  commits recovered elsewhere (e.g. from pull
+ *                               requests whose branch has since been deleted)
+ */
+export default async function fetchData(cfg, extraCommits = []) {
   if (!cfg) throw new Error('Configuration is required');
 
-  const reposConfig = cfg.general.repositories || [];
-  // support both array of repo paths or object map { 'owner/repo': 'Display Name' }
-  let repoMap = {};
-  let repoPaths = [];
-  if (Array.isArray(reposConfig)) {
-    repoPaths = reposConfig;
-    repoMap = Object.fromEntries(repoPaths.map(p => [p, p]));
-  } else if (reposConfig && typeof reposConfig === 'object') {
-    repoMap = reposConfig;
-    repoPaths = Object.keys(repoMap);
-  }
+  const tracking = getTrackingOptions(cfg);
+  const window = getDateWindow(cfg);
+  const repoMap = normalizeRepositories(cfg.general.repositories);
+  const repoPaths = Object.keys(repoMap);
 
   if (repoPaths.length === 0) return {};
 
   console.log(`Fetching data for repositories (${repoPaths.length})...`);
-  const nested = await Promise.all(repoPaths.map(path => request(path, cfg)));
-  const flat = nested.flat();
+  const nested = await Promise.all(repoPaths.map(path => request(path, cfg, window)));
+
+  // branch commits first, so a commit found on a live branch wins the dedup
+  // over the same commit seen through a pull request
+  let flat = [...nested.flat(), ...extraCommits];
+
+  if (tracking.exclude_merge_commits) {
+    flat = flat.filter(item => !isMergeCommit(item.data && item.data.name));
+  }
 
   // remove duplicates with the same repository + date + url
   const deduped = _.uniqBy(flat, item => {

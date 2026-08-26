@@ -1,6 +1,26 @@
 import formatDate from './formatDate.js';
 import _ from 'lodash';
 
+const ISSUES_TITLE_DEFAULT = 'Issues';
+const ISSUE_STATUS_DEFAULT = { open: 'open', closed: 'closed' };
+
+const PULL_REQUESTS_TITLE_DEFAULT = 'Pull requests';
+const PULL_REQUEST_STATUS_DEFAULT = {
+  merged: 'merged',
+  closed: 'closed without merging',
+  open: 'open',
+  draft: 'draft'
+};
+const PULL_REQUEST_CONTRIBUTION_DEFAULT = 'my commits: %mine% of %total%';
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 export function replacePlaceholders(template, replacements) {
   return Object.entries(replacements).reduce(
     (result, [placeholder, value]) => result.replaceAll(placeholder, value),
@@ -32,7 +52,7 @@ export function buildCommitsListHtml(data = []) {
           .map(c => {
             const message = c.data?.name || c.data?.message || '';
             const url = c.data?.url || c.data?.html_url || '#';
-            return `<li><a href="${url}">${message}</a></li>`;
+            return `<li><a href="${escapeHtml(url)}">${escapeHtml(message)}</a></li>`;
           })
           .join('');
         return `<section class="date-group"><h4>${dateLabel}</h4><ul>${commitsHtml}</ul></section>`;
@@ -40,6 +60,89 @@ export function buildCommitsListHtml(data = []) {
       return `<section class="repo-block">${repoHeader}${groupsHtml}</section>`;
     })
     .join('');
+}
+
+/**
+ * Pull requests chapter. Only pull requests carrying commits of your own are
+ * passed in by the caller - the report must never claim someone else's work.
+ * Each entry states how many of the commits were yours.
+ */
+export function buildPullRequestsSectionHtml(pullRequests = [], config) {
+  if (!pullRequests || pullRequests.length === 0) return '';
+
+  const translate = (config && config.translate) || {};
+  const status = { ...PULL_REQUEST_STATUS_DEFAULT, ...(translate.pull_requests_status || {}) };
+  const contributionTemplate = translate.pull_requests_contribution || PULL_REQUEST_CONTRIBUTION_DEFAULT;
+  const title = replacePlaceholders(
+    translate.pull_requests_title || PULL_REQUESTS_TITLE_DEFAULT,
+    getDateRangeReplacements(config)
+  );
+
+  const effectiveDate = pr => pr.merged_at || pr.closed_at || pr.created_at;
+
+  const byRepo = _.groupBy(pullRequests, pr => pr.displayName || pr.repository);
+
+  const reposHtml = _.toPairs(byRepo)
+    .map(([repo, list]) => {
+      const itemsHtml = _.sortBy(list, effectiveDate)
+        .map(pr => {
+          const date = effectiveDate(pr);
+          const dateLabel = date ? ` ${formatDate(date.slice(0, 10))}` : '';
+
+          let state;
+          if (pr.state === 'merged') state = `${status.merged}${dateLabel}`;
+          else if (pr.state === 'closed') state = `${status.closed}${dateLabel}`;
+          else if (pr.state === 'draft') state = status.draft;
+          else state = status.open;
+
+          const contribution = replacePlaceholders(contributionTemplate, {
+            '%mine%': pr.commits_mine_all,
+            '%total%': pr.commits_total ?? pr.commits_mine_all
+          });
+
+          return `<li><a href="${escapeHtml(pr.url)}">#${pr.number} ${escapeHtml(pr.title)}</a>`
+            + ` <span class="issue-state">- ${escapeHtml(state)}, ${escapeHtml(contribution)}</span></li>`;
+        })
+        .join('');
+      return `<section class="repo-block"><h3>${escapeHtml(repo)}</h3><ul>${itemsHtml}</ul></section>`;
+    })
+    .join('');
+
+  return `<section><h2>${escapeHtml(title)}</h2><div class="report-list">${reposHtml}</div></section>`;
+}
+
+/**
+ * Issues chapter, rendered after the commits. Returns an empty string when
+ * there is nothing to show, so the PDF stays exactly as before.
+ */
+export function buildIssuesSectionHtml(issues = [], config) {
+  if (!issues || issues.length === 0) return '';
+
+  const translate = (config && config.translate) || {};
+  const status = { ...ISSUE_STATUS_DEFAULT, ...(translate.issues_status || {}) };
+  const title = replacePlaceholders(
+    translate.issues_title || ISSUES_TITLE_DEFAULT,
+    getDateRangeReplacements(config)
+  );
+
+  const byRepo = _.groupBy(issues, issue => issue.displayName || issue.repository);
+
+  const reposHtml = _.toPairs(byRepo)
+    .map(([repo, list]) => {
+      const itemsHtml = _.sortBy(list, issue => issue.number)
+        .map(issue => {
+          const state = issue.state === 'closed'
+            ? `${status.closed}${issue.closed_at ? ` ${formatDate(issue.closed_at.slice(0, 10))}` : ''}`
+            : status.open;
+          return `<li><a href="${escapeHtml(issue.url)}">#${issue.number} ${escapeHtml(issue.title)}</a>`
+            + ` <span class="issue-state">- ${escapeHtml(state)}</span></li>`;
+        })
+        .join('');
+      return `<section class="repo-block"><h3>${escapeHtml(repo)}</h3><ul>${itemsHtml}</ul></section>`;
+    })
+    .join('');
+
+  return `<section><h2>${escapeHtml(title)}</h2><div class="report-list">${reposHtml}</div></section>`;
 }
 
 export function getOutputName(config) {

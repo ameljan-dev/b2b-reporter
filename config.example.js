@@ -30,11 +30,45 @@ const config = {
       'org/backend-repo': 'Backend',
       'org/frontend-repo': 'Frontend'
     },
+    // Repositories used as issue trackers, in 'organization/repo' format.
+    // These can be completely different repositories than the ones above - the
+    // report looks for issues only here (unless tracking.issues_in_code_repositories is on).
+    "issue_repositories": {
+      // 'org/tasks': 'Tasks',
+      // 'org/support': 'Support'
+    },
     // Report configuration
     "report": {
       // Output file name template, placeholders %start% and %end% will be replaced with the date range
       "output_name": "Report %start% - %end%"
     }
+  },
+
+
+  /**
+   * What gets tracked besides commits on existing branches.
+   * The whole section is optional - these are the defaults.
+   */
+  "tracking": {
+    // Fetch your pull requests from general.repositories
+    "pull_requests": true,
+    // Put a pull request in the PDF only when it contains commits written by you.
+    // Opening a pull request is not enough - it may carry only other people's work.
+    "pull_requests_require_own_commits": true,
+    // Recover commits through pull requests. This is what brings back work that
+    // disappeared because someone else merged your PR and deleted the branch
+    // (or squash-merged it under their own name).
+    "recover_commits_from_pull_requests": true,
+    // Fetch issues from general.issue_repositories
+    "issues": true,
+    // Which issues count as your work: 'assignee' (assigned to you), 'author' (reported by you)
+    "issue_roles": ["assignee", "author"],
+    // Also look for issues in general.repositories (the code repositories)
+    "issues_in_code_repositories": false,
+    // Skip merge commits ("Merge pull request #...") in the PDF
+    "exclude_merge_commits": false,
+    // Save the full dataset (commits, pull requests, issues, warnings) next to the PDF as .json
+    "export_json": true
   },
 
 
@@ -54,6 +88,26 @@ const config = {
     ],
     // Title for the report, placeholders %start% and %end% will be replaced with the date range
     "title": "Statement of Services Provided, %start% - %end%",
+    // Heading of the pull requests chapter in the PDF (skipped when there are none).
+    // Supports the %start% and %end% placeholders.
+    "pull_requests_title": "Pull requests",
+    // Labels used for the pull request status
+    "pull_requests_status": {
+      "merged": "merged",
+      "closed": "closed without merging",
+      "open": "open",
+      "draft": "draft"
+    },
+    // Your share in the pull request, placeholders %mine% and %total%
+    "pull_requests_contribution": "my commits: %mine% of %total%",
+    // Heading of the issues chapter in the PDF (skipped when there are no issues).
+    // Supports the %start% and %end% placeholders.
+    "issues_title": "Issues",
+    // Labels used for the issue status
+    "issues_status": {
+      "open": "open",
+      "closed": "closed"
+    }
   }
 };
 
