@@ -42,7 +42,11 @@ Generated files are saved to `output/`.
 
 ## Configuration
 
-Edit `config.js`.
+Copy `config.example.js` to `config.js` and edit it. `config.js` is gitignored, so your token stays local.
+
+```bash
+cp config.example.js config.js
+```
 
 ### GitHub token (Classic PAT)
 
@@ -94,7 +98,8 @@ const config = {
 - `src/utils/generateFile.js` – PDF generation
 - `src/utils/validateConfig.js` – config validation
 - `src/templates/basic.html` – HTML report template
-- `config.js` – user configuration
+- `config.example.js` – configuration template (tracked)
+- `config.js` – user configuration (gitignored)
 - `output/` – generated reports
 - `src/templates/basic.html` – HTML templates
 
