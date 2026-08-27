@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.4] - 2026-08-26
 
 ### Added
 
@@ -30,7 +30,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
   own positioned operator, and PDF readers reconstruct word breaks from the
   gaps. The credit line now uses 12px, which keeps whole words in one run.
 
-## [1.0.2] - 2026-08-26
+## [1.0.3] - 2026-08-26
 
 Work that other people merged used to disappear from the report. This release
 tracks what you did on GitHub rather than what happens to still be sitting on a
@@ -92,10 +92,10 @@ branch, and adds pull requests and issues to the report.
 - The default branch is always included in the branch walk, so a repository
   still reports something if the branch listing is incomplete.
 
-## [1.0.0] - 2026-08
+## [1.0.2] - 2026-08
 
 Initial release: commits from multiple repositories, filtered by author and date
 range, deduplicated, grouped by repository and day, rendered to a PDF.
 
-[1.0.2]: https://github.com/ameljan-dev/b2b-reporter/releases/tag/v1.0.2
+[1.0.1]: https://github.com/ameljan-dev/b2b-reporter/releases/tag/v1.0.1
 [1.0.0]: https://github.com/ameljan-dev/b2b-reporter/releases/tag/v1.0.0
