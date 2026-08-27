@@ -88,6 +88,15 @@ const config = {
     ],
     // Title for the report, placeholders %start% and %end% will be replaced with the date range
     "title": "Statement of Services Provided, %start% - %end%",
+    // Author credit at the bottom of the report.
+    // %author% becomes a link built from the two fields below.
+    // %project% links to the tool itself - it is hard-coded in
+    // src/utils/templateHelpers.js and cannot be changed from here.
+    "author_note": {
+      "text": "Report prepared by %author%, generated with %project%",
+      "author_name": "your-github-login",
+      "author_url": "https://github.com/your-github-login"
+    },
     // Heading of the pull requests chapter in the PDF (skipped when there are none).
     // Supports the %start% and %end% placeholders.
     "pull_requests_title": "Pull requests",

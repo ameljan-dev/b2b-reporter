@@ -34,6 +34,18 @@ No more copy-pasting, no more Excel acrobatics. Just configure, run, and relaxâ€
   unreachable (bad token scope, missing repo, rate limit).
 - Saves the full dataset next to the PDF as `.json`.
 - Lets you customize report texts (city, title, company lines, report date).
+- Signs the report with a credit line linking to your GitHub profile and to this
+  project.
+
+## Attribution
+
+Every generated report carries a link back to this project. That credit lives in
+`src/utils/templateHelpers.js` and is deliberately **not** configurable â€” it
+cannot be switched off from `config.js`.
+
+This tool is free. Keeping the credit is the only thing asked in return. If you
+fork it, please put your own name next to that line rather than in place of it.
+
 - Generates PDF via [Puppeteer](https://pptr.dev/).
 
 
@@ -140,6 +152,13 @@ const config = {
     date: null,
     company_name: ['Company Name', 'Address line', 'Tax ID'],
     title: 'Services report, %start% - %end%',
+    // optional - author credit at the bottom of the report.
+    // %project% is hard-coded in src/utils/templateHelpers.js, not configurable.
+    author_note: {
+      text: 'Report prepared by %author%, generated with %project%',
+      author_name: 'your-github-login',
+      author_url: 'https://github.com/your-github-login'
+    },
     // optional - headings and labels of the extra chapters
     pull_requests_title: 'Pull requests',
     pull_requests_status: {

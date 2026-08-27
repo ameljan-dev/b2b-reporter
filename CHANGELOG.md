@@ -4,6 +4,26 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Credit line at the bottom of the report. `translate.author_note` sets who
+  prepared it (`%author%`) and the wording; `%project%` links back to this
+  project. Both become real clickable annotations in the PDF.
+- The project credit is hard-coded in `src/utils/templateHelpers.js` and cannot
+  be changed or removed through the config: it is restored even when the
+  configured text leaves `%project%` out, and it is printed even when
+  `translate.author_note` is absent entirely.
+
+### Fixed
+
+- Copying text out of the PDF produced broken words such as `przygotow ał` and
+  `w ygenerow any`. At `font-size: 11px` (8.25pt) Arial's hinted glyph advances
+  drift far enough from the font metrics that Chrome writes every glyph as its
+  own positioned operator, and PDF readers reconstruct word breaks from the
+  gaps. The credit line now uses 12px, which keeps whole words in one run.
+
 ## [1.0.2] - 2026-08-26
 
 Work that other people merged used to disappear from the report. This release

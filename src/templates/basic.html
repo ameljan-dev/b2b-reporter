@@ -89,6 +89,23 @@
     color: #4a4a4a;
     text-decoration: none;
   }
+
+  .author-note {
+    margin-top: 20px;
+    padding: 10px 4px 0 4px;
+    border-top: 1px solid #dcdcdc;
+    /* Do NOT drop this to 11px. At 11px (8.25pt) Arial's hinted advances drift
+       far enough from the font metrics that Chrome positions every glyph
+       separately in the PDF, and copying the text then yields "przygotow ał"
+       instead of "przygotował". 12px and above stay in one run. */
+    font-size: 12px;
+    color: #6b6b6b;
+    text-align: center;
+  }
+
+  .author-note a {
+    color: #0973dd;
+  }
 </style>
 
 <body>
@@ -108,6 +125,8 @@
   {{pullRequestsSection}}
 
   {{issuesSection}}
+
+  {{authorNote}}
 
 </body>
 

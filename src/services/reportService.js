@@ -14,6 +14,7 @@ import {
   replacePlaceholders,
   getDateRangeReplacements,
   buildCompanyInfoHtml,
+  buildAuthorNoteHtml,
   buildCommitsListHtml,
   buildIssuesSectionHtml,
   buildPullRequestsSectionHtml,
@@ -57,6 +58,7 @@ function renderReportHtml(template, data, pullRequests, issues, config) {
     .replace('{{commitsList}}', () => buildCommitsListHtml(data))
     .replace('{{pullRequestsSection}}', () => buildPullRequestsSectionHtml(pullRequests, config))
     .replace('{{issuesSection}}', () => buildIssuesSectionHtml(issues, config))
+    .replace('{{authorNote}}', () => buildAuthorNoteHtml(config))
 }
 
 function logCommitCounts(data) {

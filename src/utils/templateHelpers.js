@@ -21,6 +21,53 @@ export function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+/* ---------------------------------------------------------------------------
+ * PROJECT ATTRIBUTION - PLEASE LEAVE THIS IN PLACE
+ *
+ * B2B GitHub Reporter was written by Łukasz Ameljan (ameljan-dev) and is given
+ * away for free. Every generated report credits the project, and that credit is
+ * hard-coded here on purpose: it deliberately cannot be changed or removed
+ * through the config file, so the work cannot be quietly passed off as someone
+ * else's.
+ *
+ * If you fork or reuse this code, put your own name NEXT TO this credit rather
+ * than in place of it. Removing it is the one thing asked of you in return for
+ * a tool you did not have to pay for.
+ * ------------------------------------------------------------------------- */
+const PROJECT_NAME = 'B2B GitHub Reporter';
+const PROJECT_URL = 'https://github.com/ameljan-dev/b2b-reporter';
+const PROJECT_CREDIT_DEFAULT = 'Generated with %project%';
+
+/**
+ * Author / project credit printed at the bottom of the report.
+ *
+ * `translate.author_note` controls who the report says prepared it (`%author%`)
+ * and the wording around it. `%project%` always resolves to the constants above
+ * and is appended anyway if the configured text leaves it out.
+ *
+ * The text is escaped before the links are put in, so a stray `<` in it cannot
+ * break the markup.
+ */
+export function buildAuthorNoteHtml(config) {
+  const note = (config && config.translate && config.translate.author_note) || {};
+
+  const projectLink = `<a href="${PROJECT_URL}">${escapeHtml(PROJECT_NAME)}</a>`;
+  const authorLink = note.author_url
+    ? `<a href="${escapeHtml(note.author_url)}">${escapeHtml(note.author_name || note.author_url)}</a>`
+    : escapeHtml(note.author_name || '');
+
+  const replacements = { '%author%': authorLink, '%project%': projectLink };
+
+  let html = replacePlaceholders(escapeHtml(note.text || PROJECT_CREDIT_DEFAULT), replacements);
+
+  // the project credit is not optional - restore it if the configured text drops it
+  if (!html.includes(PROJECT_URL)) {
+    html += ` &middot; ${replacePlaceholders(PROJECT_CREDIT_DEFAULT, replacements)}`;
+  }
+
+  return `<section class="author-note">${html}</section>`;
+}
+
 export function replacePlaceholders(template, replacements) {
   return Object.entries(replacements).reduce(
     (result, [placeholder, value]) => result.replaceAll(placeholder, value),

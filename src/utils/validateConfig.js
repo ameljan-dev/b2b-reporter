@@ -57,6 +57,12 @@ const schema = z.object({
     company_name: z.array(z.string().nonempty()).nonempty(),
     date: z.string().nullable().optional().refine(v => v === null || isoDateRegex.test(v), { message: 'date must be YYYY-MM-DD or null' }),
     title: z.string().nonempty(),
+    // %project% is hard-coded in templateHelpers.js and intentionally not configurable
+    author_note: z.object({
+      text: z.string().nonempty(),
+      author_name: z.string().nonempty().optional(),
+      author_url: z.string().url().optional()
+    }).optional(),
     pull_requests_title: z.string().nonempty().optional(),
     pull_requests_status: z.object({
       merged: z.string().nonempty(),
