@@ -18,6 +18,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Words in the PDF ran together — `Łukasz Ameljan` printed as `ŁukaszAmeljan`.
+  Arial kerns the pair "space + A" negatively and at small sizes that kern
+  consumes the whole space, so any word starting with `A` stuck to the previous
+  one (a commit message `fix Auth bug` had the same problem). Kerning is now off
+  document-wide; `font-feature-settings: "kern" 0` does not help, only
+  `font-kerning: none` does.
 - Copying text out of the PDF produced broken words such as `przygotow ał` and
   `w ygenerow any`. At `font-size: 11px` (8.25pt) Arial's hinted glyph advances
   drift far enough from the font metrics that Chrome writes every glyph as its
